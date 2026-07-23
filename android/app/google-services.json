@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1029779454946",
+    "project_id": "voting-system-807f5",
+    "storage_bucket": "voting-system-807f5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1029779454946:android:095ad92c08f7a87f69d7bb",
+        "android_client_info": {
+          "package_name": "com.example.secure_voting_system"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1029779454946-5sofr130dr5mtun3l8rukur943cp9ur6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBssSj3JArIuAJNpcfgzjvE-S3bHwr9vhg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1029779454946-5sofr130dr5mtun3l8rukur943cp9ur6.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

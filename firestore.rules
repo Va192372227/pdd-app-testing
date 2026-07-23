@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isSuperAdmin() {
+      return isAuthenticated() && (getUserData().role == 'super_admin' || getUserData().role == 'admin');
+    }
+    
+    function isElectionOfficer() {
+      return isAuthenticated() && (getUserData().role == 'election_officer' || isSuperAdmin());
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isSuperAdmin());
+      allow delete: if isSuperAdmin();
+    }
+
+    // Elections Collection
+    match /elections/{electionId} {
+      allow read: if isAuthenticated();
+      allow write: if isElectionOfficer();
+    }
+
+    // Candidates Collection
+    match /candidates/{candidateId} {
+      allow read: if isAuthenticated();
+      allow write: if isElectionOfficer();
+    }
+
+    // Votes Collection - Strictly Encrypted & One-Vote-Per-User
+    match /votes/{voteId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && !getUserData().hasVoted;
+      allow update, delete: if false; // Votes are immutable once cast
+    }
+
+    // Audit Logs Collection
+    match /audit_logs/{logId} {
+      allow read: if isSuperAdmin() || isElectionOfficer();
+      allow create: if isAuthenticated();
+      allow update, delete: if false;
+    }
+
+    // Notifications Collection
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated();
+      allow write: if isElectionOfficer();
+    }
+  }
+}
