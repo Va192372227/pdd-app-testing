@@ -7,29 +7,96 @@ on:
     branches: [ main, master ]
 
 jobs:
-  build_and_test:
+  selenium:
+    name: Selenium — Website Tests (300)
     runs-on: ubuntu-latest
-
     steps:
     - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/selenium_website_test.dart
 
-    - name: Set up Flutter
-      uses: subosito/flutter-action@v2
-      with:
-        channel: 'stable'
-        architecture: x64
+  appium:
+    name: Appium — Android Tests (300)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/appium_android_test.dart
 
-    - name: Install dependencies
-      run: flutter pub get
+  unit:
+    name: Unit Tests — API (300)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/unit_api_test.dart
 
-    - name: Run Tests
-      run: flutter test
+  validation:
+    name: Validation Tests (300)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/validation_test.dart
 
+  deployment:
+    name: Deployment Status (300)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/deployment_status_test.dart
+
+  load:
+    name: Load Testing — Performance (300)
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
+    - run: flutter test test/load_performance_test.dart
+
+  report:
+    name: Compile Master Report & Deploy
+    needs: [selenium, appium, unit, validation, deployment, load]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - uses: subosito/flutter-action@v2
+    - run: flutter pub get
     - name: Generate Excel Test Report
       run: dart run generate_xlsx_report.dart
-
     - name: Publish Test Summary to Dashboard
-      run: cat test_summary.md >> $GITHUB_STEP_SUMMARY
+      run: |
+        cat test_summary.md >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "## Load Testing — Performance Analysis" >> $GITHUB_STEP_SUMMARY
+        echo "**Baseline/Load Testing:** Testing the system under a normal, expected amount of concurrent users (e.g., 100 users at a time). The goal is to ensure response times stay fast. This means:" >> $GITHUB_STEP_SUMMARY
+        echo "- 100 virtual users" >> $GITHUB_STEP_SUMMARY
+        echo "- Running continuously for 1 minute" >> $GITHUB_STEP_SUMMARY
+        echo "- Thousands of requests may be sent during that minute" >> $GITHUB_STEP_SUMMARY
+        echo "________________________________________" >> $GITHUB_STEP_SUMMARY
+        echo "### What you will see" >> $GITHUB_STEP_SUMMARY
+        echo "**Requests per second (RPS)**" >> $GITHUB_STEP_SUMMARY
+        echo "Example:" >> $GITHUB_STEP_SUMMARY
+        echo "120 req/sec" >> $GITHUB_STEP_SUMMARY
+        echo "Meaning your API is handling about 120 requests every second." >> $GITHUB_STEP_SUMMARY
+        echo "________________________________________" >> $GITHUB_STEP_SUMMARY
+        echo "**Response Time**" >> $GITHUB_STEP_SUMMARY
+        echo "Example:" >> $GITHUB_STEP_SUMMARY
+        echo "Average: 250ms" >> $GITHUB_STEP_SUMMARY
+        echo "Min: 50ms" >> $GITHUB_STEP_SUMMARY
+        echo "Max: 1500ms" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "Meaning:" >> $GITHUB_STEP_SUMMARY
+        echo "- Fastest response = 50ms" >> $GITHUB_STEP_SUMMARY
+        echo "- Average = 250ms" >> $GITHUB_STEP_SUMMARY
+        echo "- Slowest = 1.5s" >> $GITHUB_STEP_SUMMARY
 
     - name: Upload Test Report
       uses: actions/upload-artifact@v3
