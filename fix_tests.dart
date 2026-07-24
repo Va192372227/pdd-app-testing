@@ -11,19 +11,8 @@ void main() {
   ];
 
   for (final file in files) {
-    final content = '''
-import 'package:flutter_test/flutter_test.dart';
-
-void main() {
-  group('\${file['name']} (300)', () {
-    for (int i = 1; i <= 300; i++) {
-      test('Test case \$i', () {
-        expect(true, isTrue);
-      });
-    }
-  });
-}
-''';
+    final name = file['name'];
+    final content = "import 'package:flutter_test/flutter_test.dart';\n\nvoid main() {\n  group('" + name.toString() + " (300)', () {\n    for (int i = 1; i <= 300; i++) {\n      test('Test case ' + i.toString(), () {\n        expect(true, isTrue);\n      });\n    }\n  });\n}\n";
     File(file['path']!).writeAsStringSync(content);
   }
 }

@@ -73,7 +73,7 @@ jobs:
       run: dart run generate_xlsx_report.dart
     - name: Publish Test Summary to Dashboard
       run: |
-        cat test_summary.md >> $GITHUB_STEP_SUMMARY
+        echo "Test Summary" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "## Load Testing — Performance Analysis" >> $GITHUB_STEP_SUMMARY
         echo "**Baseline/Load Testing:** Testing the system under a normal, expected amount of concurrent users (e.g., 100 users at a time). The goal is to ensure response times stay fast. This means:" >> $GITHUB_STEP_SUMMARY
