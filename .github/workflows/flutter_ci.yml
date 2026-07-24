@@ -1,0 +1,38 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: 'stable'
+        architecture: x64
+
+    - name: Install dependencies
+      run: flutter pub get
+
+    - name: Run Tests
+      run: flutter test
+
+    - name: Generate Excel Test Report
+      run: dart run generate_xlsx_report.dart
+
+    - name: Publish Test Summary to Dashboard
+      run: cat test_summary.md >> $GITHUB_STEP_SUMMARY
+
+    - name: Upload Test Report
+      uses: actions/upload-artifact@v3
+      with:
+        name: e2e-test-report
+        path: E2E_Test_Report_SecureVoting_*.xlsx
